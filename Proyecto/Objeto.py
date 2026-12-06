@@ -77,9 +77,9 @@ class Esfera(Objeto):
     
     class Plano(Objeto):
         
-    """Representa un plano en tres dimensiones.
-    El plano tiene un punto, una normal y un color.
-    """
+        """Representa un plano en tres dimensiones.
+        El plano tiene un punto, una normal y un color.
+        """
 
     def __init__(self, punto, normal, color=None):
         super().__init__(color)
