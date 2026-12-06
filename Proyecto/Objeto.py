@@ -23,11 +23,10 @@ class Esfera(Objeto):
         self.centro = centro
         self.radio = radio
 
+    # Calcula la primera intersección positiva entre un rayo y esta esfera.
+    # Devuelve el valor de t si existe intersección; si no existe devuelve None.
     def interseccion(self, rayo):
-        """Calcula la primera intersección positiva entre un rayo y esta esfera.
-        Devuelve el valor de t si existe intersección; si no existe devuelve None.
-        """
-
+        
         # Vector desde el centro de la esfera hasta el origen del rayo: OC = O - C
         oc = rayo.origen - self.centro
 
