@@ -1,0 +1,77 @@
+import math
+
+class Objeto:
+    """Clase base para los objetos geométricos de la escena."""
+
+    def __init__(self, color):
+        self.color = color
+
+    def interseccion(self, rayo):
+        raise NotImplementedError
+
+    def normal_en(self, punto):
+        raise NotImplementedError
+
+
+class Esfera(Objeto):
+    """Representa una esfera en tres dimensiones.
+    La esfera tiene un centro, un radio y un color.
+    """
+
+    def __init__(self, centro, radio, color=None):
+        super().__init__(color)
+        self.centro = centro
+        self.radio = radio
+
+    def interseccion(self, rayo):
+        """Calcula la primera intersección positiva entre un rayo y esta esfera.
+        Devuelve el valor de t si existe intersección; si no existe devuelve None.
+        """
+
+        # Vector desde el centro de la esfera hasta el origen del rayo: OC = O - C
+        oc = rayo.origen - self.centro
+
+        # Coeficientes de la ecuación cuadrática.
+        a = rayo.direccion.dot(rayo.direccion)
+        # Es el producto punto de la dirección consigo misma.
+
+        b = 2 * oc.dot(rayo.direccion)
+        # Calcular b = 2(OC · D).
+
+        c = oc.dot(oc) - self.radio ** 2
+        # Calcular c = OC · OC - r².
+
+        # Se calcula el discriminante.
+        discriminante = b ** 2 - 4 * a * c
+        # Se utiliza el discriminante para saber si existe la intersección.
+        # Matemáticamente la fórmula es disc = b² - 4ac.
+
+        # Si es negativo entonces no hay intersección real.
+        if discriminante < 0:
+            return None
+
+        # Calculamos las dos posibles intersecciones.
+        # Aplicamos la fórmula general de segundo grado.
+        # Obtenemos dos posibles valores de t.
+        raiz = math.sqrt(discriminante)
+
+        t1 = (-b - raiz) / (2 * a)
+        t2 = (-b + raiz) / (2 * a)
+
+        # Buscamos la primera intersección positiva.
+        # Nos ayuda a evitar considerar como válida una intersección
+        # que está en el mismo origen del rayo.
+        epsilon = 1e-6
+
+        if t1 > epsilon:
+            return t1
+
+        if t2 > epsilon:
+            return t2
+
+        # Las intersecciones están detrás del origen.
+        return None
+
+    def normal_en(self, punto):
+        """Devuelve la normal unitaria de la esfera en un punto."""
+        return (punto - self.centro).normalized()

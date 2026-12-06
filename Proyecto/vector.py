@@ -10,49 +10,70 @@ class Vector3:
         self.z = z
 
     # Suma de dos vectores
-    """ Cuando un objeto esta ubicado en una posicion y quieres desplazarlo """
-    def __add__(self, other):
+    # Cuando un objeto esta ubicado en una posicion y quieres desplazarlo
+    def __add__(self, otro):
         return Vector3(
-            self.x + other.x,
-            self.y + other.y,
-            self.z + other.z
+            self.x + otro.x,
+            self.y + otro.y,
+            self.z + otro.z
         )
 
     # Resta de dos vectores
-    """ Permite obtener el vector que va de una posicion a otra """
-    def __sub__(self, other):
+    # Permite obtener el vector que va de una posicion a otra
+    def __sub__(self, otro):
         return Vector3(
-            self.x - other.x,
-            self.y - other.y,
-            self.z - other.z
+            self.x - otro.x,
+            self.y - otro.y,
+            self.z - otro.z
         )
 
     # Multiplicacion de un vector por un escalar
-    """ Podemos cambiar la distancia que representa """
-    def __mul__(self, scalar):
+    # Podemos cambiar la distancia que representa
+    def __mul__(self, escalar):
         return Vector3(
-            self.x * scalar,
-            self.y * scalar,
-            self.z * scalar
+            self.x * escalar,
+            self.y * escalar,
+            self.z * escalar
         )
 
-    # Se puede tambien escribir: escalar * 
-    """ se escribe de dos forma A * 2 Ó 2 * A
-    """
-    def __rmul__(self, scalar):
-        return self.__mul__(scalar)
+    # Se puede tambien escribir: escalar * , o multiplicacion por la izquierda.  
+    # Se escribe de dos formas A * 2 Ó 2 * A
+    def __rmul__(self, escalar):
+        return self.__mul__(escalar)
+    
+    #Multiplicacion de dos vectores
+    def mul_vectores(self, otro):
+        return Vector3(self.x * otro.x, self.y * otro.y, self.z * otro.z)
+    
+    # División entre un escalar
+    def __truediv__(self, escalar):
+        if escalar == 0:
+            raise ZeroDivisionError("No se puede dividir un vector entre cero")
+        return Vector3(self.x / escalar, self.y / escalar, self.z / escalar)
 
     # Producto punto entre dos vectores
-    def dot(self, other):
+    def dot(self, otro):
         return (
-            self.x * other.x +
-            self.y * other.y +
-            self.z * other.z
+            self.x * otro.x +
+            self.y * otro.y +
+            self.z * otro.z
         )
 
+    #Producto cruz entre dos vectores
+    def cruz(self, otro):
+        return Vector3(
+            self.y * otro.z - self.z * otro.y,
+            self.z * otro.x - self.x * otro.z,
+            self.x * otro.y - self.y * otro.x
+        )
+
+    # Vector opuesto: -v
+    def __neg__(self):
+        return Vector3(-self.x, -self.y, -self.z)
+    
     # Norma o longitud del vector
-    """ Permite conocer distancias y longitudes """
-    def norm(self):
+    # Permite conocer distancias y longitudes
+    def norma(self):
         return math.sqrt(
             self.x ** 2 +
             self.y ** 2 +
@@ -61,7 +82,7 @@ class Vector3:
     
     # Normalizacion del vector
     def normalized(self):
-        magnitude = self.norm()
+        magnitude = self.norma()
 
         if magnitude == 0:
             raise ValueError("No se puede normalizar un vector cero")
@@ -71,4 +92,3 @@ class Vector3:
             self.y / magnitude,
             self.z / magnitude
         )
-        

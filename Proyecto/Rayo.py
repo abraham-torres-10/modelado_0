@@ -6,8 +6,8 @@ class Rayo:
     La trayectoria se calcula con la formula  R(t) = O + tD """
 
     def __init__(self, origin, direction):
-        self.origin = origin """ almacena el origen """
-        self.direction = direction """ almacena la direccion """
+        self.origin = origin #almacena el origen
+        self.direction = direction #almacena la direccion
 
     def point_at(self, t):
         """ Calcula la posicion del rayo para un valor de t """
