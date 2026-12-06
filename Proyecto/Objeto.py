@@ -75,3 +75,45 @@ class Esfera(Objeto):
     def normal_en(self, punto):
         """Devuelve la normal unitaria de la esfera en un punto."""
         return (punto - self.centro).normalized()
+    
+    class Plano(Objeto):
+        
+    """Representa un plano en tres dimensiones.
+    El plano tiene un punto, una normal y un color.
+    """
+
+    def __init__(self, punto, normal, color=None):
+        super().__init__(color)
+        self.punto = punto
+        self.normal = normal.normalized()
+
+    # Calcula la interseccion entre un rayo y este plano.
+    # Devuelve el valor de t si existe una interseccion positiva.
+    # Si el rayo es paralelo o la interseccion esta detras del origen, devuelve None.
+    def interseccion(self, rayo):
+
+        # Calculamos el producto punto entre la direccion del rayo y la normal del plano.
+        denominador = rayo.direccion.dot(self.normal)
+
+        # Si el denominador es cero, el rayo es paralelo al plano.
+        epsilon = 1e-6
+
+        if abs(denominador) < epsilon:
+            return None
+
+        # Vector desde el origen del rayo hasta un punto del plano.
+        diferencia = self.punto - rayo.origen
+
+        # Calculamos el valor de t mediante la ecuacion del plano.
+        t = diferencia.dot(self.normal) / denominador
+
+        # Comprobamos que la interseccion este delante del origen.
+        if t > epsilon:
+            return t
+
+        # La interseccion esta detras del origen o en el origen.
+        return None
+    
+    # Devuelve la normal unitaria del plano.
+    def normal_en(self, punto):    
+        return self.normal
