@@ -1,6 +1,7 @@
 import multiprocessing
 
 from vector import Vector3
+from rayo import Rayo
 from iluminacion import calcular_iluminacion
 
 def _es_entero(valor):
@@ -21,7 +22,7 @@ def interseccion_mas_cercana(rayo, objetos):
             objeto_cercano = objeto
     return objeto_cercano, t_minimo
 
-def trazar_rayo(rayo, escena):
+def trazar_rayo(rayo, escena, rebotes =3):
     """Calcula el color (Vector3 en [0, 1]) que observa un rayo en la escena"""
     objeto, t = interseccion_mas_cercana(rayo, escena.objetos)
     # Si no choca con ningún objeto, se ve el color de fondo de la escena
@@ -34,7 +35,7 @@ def trazar_rayo(rayo, escena):
     # invertimos la normal para que apunte hacia el lado desde donde llega el rayo
     if rayo.direccion.dot(normal) > 0:
         normal = -normal
-    return calcular_iluminacion(
+    color_base = calcular_iluminacion(
         punto,
         normal,
         objeto.color,
@@ -42,6 +43,15 @@ def trazar_rayo(rayo, escena):
         escena.luces,
         escena.objetos,
     )
+
+    # Si el objeto refleja y quedan rebotes, trazamos el rayo reflejado, con formula: R = D - 2(D · N)N
+    if objeto.reflexion > 0.0 and rebotes > 0:
+        direccion_reflejada = rayo.direccion - normal * (2.0 * rayo.direccion.dot(normal))
+        rayo_reflejado = Rayo(punto + normal * 1e-4, direccion_reflejada)
+        color_reflejado = trazar_rayo(rayo_reflejado, escena, rebotes - 1)
+        return color_base * (1.0 - objeto.reflexion) + color_reflejado * objeto.reflexion
+
+    return color_base
 
 def renderizar_fila(escena, y):
     """Calcula los colores de todos los píxeles de la fila y"""

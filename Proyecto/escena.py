@@ -191,18 +191,25 @@ class Escena:
             # El color es el unico campo que comparten todos los tipos de objeto
             color = _color(_obtener(item, "color", donde), donde + ".color")
 
+            # Si el JSON incluye reflexion, validamos que sea un numero entre 0 y 1
+            reflexion = 0.0
+            if "reflexion" in item:
+                reflexion = _numero(item["reflexion"], donde + ".reflexion")
+                if not (0.0 <= reflexion <= 1.0):
+                    raise ErrorEscena(f"'{donde}.reflexion' debe estar entre 0 y 1")
+
             # Cada tipo de objeto tiene sus propios campos
             if tipo == "esfera":
                 centro = _vector(_obtener(item, "centro", donde), donde + ".centro")
                 radio = _positivo(_obtener(item, "radio", donde), donde + ".radio")
-                objetos.append(Esfera(centro, radio, color))
+                objetos.append(Esfera(centro, radio, color, reflexion))
             elif tipo == "plano":
                 punto = _vector(_obtener(item, "punto", donde), donde + ".punto")
                 normal = _vector(_obtener(item, "normal", donde), donde + ".normal")
                 # Plano.__init__ normaliza la normal, y no se puede normalizar el vector cero
                 if normal.norma() == 0:
                     raise ErrorEscena(f"'{donde}.normal' no puede ser el vector cero")
-                objetos.append(Plano(punto, normal, color))
+                objetos.append(Plano(punto, normal, color, reflexion))
             else:
                 raise ErrorEscena(f"{donde} tiene un tipo desconocido: {tipo!r}")
         return Escena(ancho, alto, camara, fondo, luz_ambiental, luces, objetos)

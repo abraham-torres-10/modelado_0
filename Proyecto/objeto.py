@@ -2,8 +2,11 @@ import math
 
 class Objeto:
     """Clase base para los objetos geometricos de la escena"""
-    def __init__(self, color):
+    def __init__(self, color, reflexion=0.0):
+        if not (0.0 <= reflexion <= 1.0):
+            raise ValueError("La reflexion debe estar entre 0 y 1.")
         self.color = color
+        self.reflexion = reflexion
 
     def interseccion(self, rayo):
         raise NotImplementedError
@@ -15,8 +18,8 @@ class Esfera(Objeto):
     """Representa una esfera en tres dimensiones 
     La esfera tiene un centro, un radio y un color
     """
-    def __init__(self, centro, radio, color=None):
-        super().__init__(color)
+    def __init__(self, centro, radio, color=None, reflexion=0.0):
+        super().__init__(color, reflexion)
         # Comprobamos que el radio sea positivo ya que una esfera con radio 0 o negativo no existe
         if radio <= 0:
             raise ValueError("El radio de la esfera debe ser positivo.")
@@ -81,8 +84,8 @@ class Plano(Objeto):
     """Representa un plano en tres dimensiones
     El plano tiene un punto, una normal y un color
     """
-    def __init__(self, punto, normal, color=None):
-        super().__init__(color)
+    def __init__(self, punto, normal, color=None, reflexion=0.0):
+        super().__init__(color, reflexion)
         self.punto = punto
         self.normal = normal.normalized()
 
