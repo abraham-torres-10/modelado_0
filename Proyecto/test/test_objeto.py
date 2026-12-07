@@ -77,7 +77,7 @@ def test_esfera_direccion_no_unitaria():
 
     # El punto de impacto debe estar en z = 4
     t = esfera.interseccion(rayo)
-    assert t == pytest.approx(2.0)
+    assert t == pytest.approx(4.0)
     assert rayo.point_at(t).z == pytest.approx(4.0)
 
 
@@ -107,7 +107,7 @@ def test_esfera_normal_es_unitaria():
     assert normal.x == pytest.approx(1.0)
 
 
-# pruebitas para plaonos
+# pruebitas para planos
 
 def test_plano_atributos():
     plano = Plano(Vector3(0, 0, 5), Vector3(0, 0, 1), (0, 0, 255))
@@ -135,8 +135,9 @@ def test_plano_interseccion_oblicua():
     plano = Plano(Vector3(0, 0, 5), Vector3(0, 0, 1))
     rayo = Rayo(Vector3(0, 0, 0), Vector3(0, 1, 1))
 
+    # La direccion se normliza, por lo que la distnancia hasta z = 5 es 5 * sqrt(2)
     t = plano.interseccion(rayo)
-    assert t == pytest.approx(5.0)
+    assert t == pytest.approx(5.0 * 2 ** 0.5)
     assert rayo.point_at(t).z == pytest.approx(5.0)
 
 

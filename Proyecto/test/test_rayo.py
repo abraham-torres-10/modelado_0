@@ -29,18 +29,18 @@ def test_point_at_t_positivo():
     rayo = Rayo(Vector3(1, 2, 3), Vector3(1, 0, 2))
     punto = rayo.point_at(2)
 
-    assert punto.x == 3
+    assert punto.x == pytest.approx(1 + 2 / 5 ** 0.5)
     assert punto.y == 2
-    assert punto.z == 7
+    assert punto.z == pytest.approx(3 + 4 / 5 ** 0.5)
 
 
 def test_point_at_t_negativo():
     rayo = Rayo(Vector3(0, 0, 0), Vector3(1, 1, 1))
     punto = rayo.point_at(-1)
 
-    assert punto.x == -1
-    assert punto.y == -1
-    assert punto.z == -1
+    assert punto.x == pytest.approx(-1 / 3 ** 0.5)
+    assert punto.y == pytest.approx(-1 / 3 ** 0.5)
+    assert punto.z == pytest.approx(-1 / 3 ** 0.5)
 
 
 def test_point_at_no_modifica_el_rayo():
