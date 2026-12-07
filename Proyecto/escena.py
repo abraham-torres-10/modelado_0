@@ -17,7 +17,7 @@ class ErrorEscena(Exception):
 # mensaje de error diga exactamente donde está el problema). 
 # Si el valor es correcto lo devuelven, de lo contrario lanzan ErrorEscena
 def _obtener(datos, clave, donde="la escena"):
-    """Devuelve datosclave o avisa que falta
+    """Devuelve datos[clave] o avisa que falta
     datos: deberia ser un diccionario ya que si no lo es tambien se reporta como falta
     clave: nombre del campo que se busca
     donde: seccion donde se busca, solo se usa para el mensaje de error
@@ -65,7 +65,7 @@ def _vector(valor, nombre):
     La lista debe tener exactamente 3 componentes y todas deben ser numeros
     """
     if not isinstance(valor, list) or len(valor) != 3:
-        raise ErrorEscena(f"'{nombre}' debe ser una lista de 3 nmeros")
+        raise ErrorEscena(f"'{nombre}' debe ser una lista de 3 numeros")
     for componente in valor:
         _numero(componente, nombre)
     return Vector3(valor[0], valor[1], valor[2])
