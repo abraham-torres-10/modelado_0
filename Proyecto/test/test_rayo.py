@@ -1,6 +1,6 @@
 import pytest
 from vector import Vector3
-from Rayo import Rayo
+from rayo import Rayo
 
 
 def test_creacion_rayo():

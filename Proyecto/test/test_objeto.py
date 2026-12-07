@@ -1,7 +1,7 @@
 import pytest
 from vector import Vector3
-from Rayo import Rayo
-from Objeto import Objeto, Esfera, Plano
+from rayo import Rayo
+from objeto import Objeto, Esfera, Plano
 
 
 # pruebitas de la "clase base"

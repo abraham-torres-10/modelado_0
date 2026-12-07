@@ -1,6 +1,6 @@
 import pytest
 from vector import Vector3
-from Iluminacion import Luz, calcular_difuso
+from iluminacion import Luz, calcular_difuso
 
 PUNTO = Vector3(0, 0, 0)
 NORMAL = Vector3(0, 0, -1)
