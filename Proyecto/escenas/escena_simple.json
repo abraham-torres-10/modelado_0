@@ -1,0 +1,13 @@
+{
+    "imagen": { "ancho": 200, "alto": 113 },
+    "camara": { "posicion": [ 0, 1, 5 ], "mira_a": [ 0, 0, 0 ], "fov": 60 },
+    "fondo": [ 0.6, 0.8, 1.0 ],
+    "luz_ambiental": 0.1,
+    "luces": [
+        { "posicion": [ 5, 5, 5 ], "intensidad": 0.8 }
+    ],
+    "objetos": [
+        { "tipo": "esfera", "centro": [ 0, 0, 0 ], "radio": 1,
+        "color": [ 0.9, 0.3, 0.2 ] }
+    ]
+}
