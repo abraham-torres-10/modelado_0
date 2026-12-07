@@ -75,11 +75,10 @@ class Esfera(Objeto):
         """Devuelve la normal unitaria de la esfera en un punto."""
         return (punto - self.centro).normalized()
     
-    class Plano(Objeto):
-        
-        """Representa un plano en tres dimensiones.
-        El plano tiene un punto, una normal y un color.
-        """
+class Plano(Objeto):
+    """Representa un plano en tres dimensiones.
+    El plano tiene un punto, una normal y un color.
+    """
 
     def __init__(self, punto, normal, color=None):
         super().__init__(color)
