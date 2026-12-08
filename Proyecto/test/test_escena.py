@@ -43,7 +43,7 @@ def test_errores_controlados():
         "color fuera de rango": lambda d: d.update(fondo=[0, 2, 0]),
         "vector con 2 numeros": lambda d: d["camara"].update(posicion=[0, 1]),
         "radio negativo": lambda d: d["objetos"][0].update(radio=-1),
-        "tipo desconocido": lambda d: d["objetos"][0].update(tipo="cubo"),
+        "tipo desconocido": lambda d: d["objetos"][0].update(tipo="cono"),
         "ancho cero": lambda d: d["imagen"].update(ancho=0),
         "luz negativa": lambda d: d["luces"][0].update(intensidad=-1),
         "imagen no es objeto": lambda d: d.update(imagen=3),

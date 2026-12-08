@@ -117,6 +117,9 @@ class Plano(Objeto):
 
         # La interseccion esta detras del origen o en el origen
         return None
+    
+    def normal_en(self, punto):
+        return self.normal
 
 class Triangulo(Objeto):
     """Representa un triangulo en tres dimensiones definido por tres vertices"""
@@ -269,15 +272,10 @@ class Cilindro(Objeto):
         if not candidatos:
             return None
         return min(candidatos)
-
+    
     def normal_en(self, punto):
         if abs(punto.y - self.y_max) < 1e-4:
             return Vector3(0, 1, 0)
         if abs(punto.y - self.y_min) < 1e-4:
             return Vector3(0, -1, 0)
         return Vector3(punto.x - self.centro.x, 0.0, punto.z - self.centro.z).normalized()
-    
-    # Devuelve la normal unitaria del plano
-    # El renderizador la invierte si el rayo llega por la cara de atras
-    def normal_en(self, punto):
-        return self.normal
