@@ -45,7 +45,7 @@ def ejecutar(argv=None):
     """Ejecuta el flujo completo del programa. Devuelve 0 si tuvo éxito o 1 si ocurrió un error."""
     parser = construir_parser()
     argumentos = parser.parse_args(argv)
-
+                    
     # Cargamos y validamos la escena desde el archivo JSON
     try:
         escena = Escena.cargar_desde_archivo(argumentos.escena)
