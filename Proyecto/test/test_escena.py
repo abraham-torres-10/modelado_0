@@ -23,7 +23,7 @@ def escena_base():
 def test_carga_escena_simple():
     escena = Escena.cargar_desde_archivo(ESCENA_SIMPLE)
 
-    assert (escena.ancho, escena.alto) == (200, 113)
+    assert (escena.ancho, escena.alto) == (400, 225)
     assert isinstance(escena.objetos[0], Esfera)
     assert len(escena.luces) == 1
 
