@@ -211,12 +211,12 @@ class Escena:
                     raise ErrorEscena(f"'{donde}.normal' no puede ser el vector cero")
                 objetos.append(Plano(punto, normal, color, reflexion))
             elif tipo == "triangulo":
-             v0 = _vector(_obtener(item, "v0", donde), donde + ".v0")
-             v1 = _vector(_obtener(item, "v1", donde), donde + ".v1")
-             v2 = _vector(_obtener(item, "v2", donde), donde + ".v2")
-             if (v1 - v0).cruz(v2 - v0).norma() < 1e-9:
-                 raise ErrorEscena(f"Los vertices de '{donde}' no pueden ser colineales")
-             objetos.append(Triangulo(v0, v1, v2, color, reflexion))
+                v0 = _vector(_obtener(item, "v0", donde), donde + ".v0")
+                v1 = _vector(_obtener(item, "v1", donde), donde + ".v1")
+                v2 = _vector(_obtener(item, "v2", donde), donde + ".v2")
+                if (v1 - v0).cruz(v2 - v0).norma() < 1e-9:
+                    raise ErrorEscena(f"Los vertices de '{donde}' no pueden ser colineales")
+                objetos.append(Triangulo(v0, v1, v2, color, reflexion))
             elif tipo == "cubo":
                 centro = _vector(_obtener(item, "centro", donde), donde + ".centro")
                 lado = _positivo(_obtener(item, "lado", donde), donde + ".lado")
