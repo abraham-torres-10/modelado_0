@@ -335,3 +335,38 @@ def test_guardar_ppm_de_un_render_real(tmp_path):
     assert lineas[1] == f"{escena.ancho} {escena.alto}"
     assert len(lineas) == 3 + escena.alto
     assert all(len(l.split()) == 3 * escena.ancho for l in lineas[3:])
+
+def test_trazar_rayo_reflexion_total_refleja_el_fondo():
+    espejo = Plano(Vector3(0, 0, 0), Vector3(0, 0, 1), Vector3(1, 0, 0), reflexion=1.0)
+    escena = hacer_escena([espejo], [], ambiente=0.5)
+    rayo = Rayo(Vector3(0, 0, 5), Vector3(0, 0, -1))
+
+    assert _tupla(trazar_rayo(rayo, escena)) == pytest.approx(_tupla(FONDO))
+
+
+def test_trazar_rayo_reflexion_parcial_mezcla_colores():
+    espejo = Plano(Vector3(0, 0, 0), Vector3(0, 0, 1), Vector3(1, 0, 0), reflexion=0.5)
+    escena = hacer_escena([espejo], [], ambiente=0.5)
+    rayo = Rayo(Vector3(0, 0, 5), Vector3(0, 0, -1))
+
+    esperado = (0.5 * 0.5 + 0.5 * FONDO.x, 0.5 * FONDO.y, 0.5 * FONDO.z)
+    assert _tupla(trazar_rayo(rayo, escena)) == pytest.approx(esperado)
+
+
+def test_trazar_rayo_espejo_refleja_otro_objeto():
+    espejo = Plano(Vector3(0, 0, 0), Vector3(0, 0, 1), Vector3(0, 0, 0), reflexion=1.0)
+    esfera = Esfera(Vector3(0, 0, 6), 1, Vector3(0, 1, 0))
+    escena = hacer_escena([espejo, esfera], [], ambiente=0.4)
+    rayo = Rayo(Vector3(0, 0, 3), Vector3(0, 0, -1))
+
+    assert _tupla(trazar_rayo(rayo, escena)) == pytest.approx((0.0, 0.4, 0.0))
+
+
+def test_trazar_rayo_detiene_rebotes_en_cero():
+    espejo_1 = Plano(Vector3(0, 0, 0), Vector3(0, 0, 1), Vector3(1, 0, 0), reflexion=1.0)
+    espejo_2 = Plano(Vector3(0, 0, 4), Vector3(0, 0, -1), Vector3(0, 1, 0), reflexion=1.0)
+    escena = hacer_escena([espejo_1, espejo_2], [], ambiente=0.2)
+    rayo = Rayo(Vector3(0, 0, 2), Vector3(0, 0, -1))
+
+    color = trazar_rayo(rayo, escena, rebotes=3)
+    assert 0.0 <= color.x <= 1.0 and 0.0 <= color.y <= 1.0 and 0.0 <= color.z <= 1.0

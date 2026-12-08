@@ -124,7 +124,7 @@ Se les pidió intentarlo primero por su cuenta. Si lo hicieron así:
 
 1. **Corriendo las pruebas unitarias:** Ejecutamos los archivos de la carpeta `Proyecto/test/` para comprobar que las cuentas basicas dieran lo esperado (por ejemplo, lanzar un rayo recto hacia una esfera a cierta distancia y verificar que la distancia del choque fuera exacta).
 2. **Revisando las imagenes `.ppm` generadas:** Abrimos `salida_simple.ppm` y `salida_compleja.ppm` para ver a ojo que ya no salieran puntitos negros de ruido, que los reflejos apuntaran bien y que las sombras cayeran hacia el lado opuesto de la luz.
-3. **Comparando tiempos y resultados con `--trabajadores`:** Corrimos `escena_compleja.json` con `1`, `2` y `4` trabajadores (anotado en `RENDIMIENTO.md`: 1.436s, 0.859s y 0.546s), revisando que la imagen final se viera igual pero tardara menos segundos.
+3. **Comparando tiempos y resultados con `--trabajadores`:** Corrimos `escena_compleja.json` con `1`, `2` y `4` trabajadores (anotado en `RENDIMIENTO.md`: 2.759s, 1.652s y 0.960s), revisando que la imagen final se viera igual pero tardara menos segundos.
 
 ---
 
