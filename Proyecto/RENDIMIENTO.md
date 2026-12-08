@@ -4,16 +4,18 @@ Escena: escena_compleja.json
 
 | Trabajadores | Primera ejecución | Segunda ejecuión | Tercera ejecución | Promedio |
 |---|---|---|---|---|
-| 1 trabajador | 1.440s | 1.439s | 1.430s | 1.436s |
-| 2 trabajadores | 0.852s | 0.849s | 0.878s | 0.859s |
-| 4 trabajadores | 0.568s | 0.532s | 0.538s | 0.546s |
+| 1 trabajador | 2.761s | 2.766s | 2.752s | 2.759s |
+| 2 trabajadores | 1.656s | 1.663s | 1.639s | 1.652s |
+| 4 trabajadores | 0.963s | 0.960s | 0.958s | 0.960s |
 
 Speedup:
 S(p) = T(1)/T(p)
 
-S(1) = 1.436/1.436 = 1
-S(2) = 1.436/0.859 = 1.671
-S(4) = 1.436/0.546 = 2.630
+S(1) = 2.759/2.759 = 1
+
+S(2) = 2.759/1.652 = 1.670
+
+S(4) = 2.759/0.960 = 2.873
 
 El speedup no puede ser igual al número de trabajadores, ya que, de acuerdo con la Ley de 
 Amdhal, la parte secuencial siempre limitara la aceleración maxima que se pueda obtener. Por
