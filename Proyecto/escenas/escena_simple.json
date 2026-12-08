@@ -1,5 +1,5 @@
 {
-    "imagen": { "ancho": 200, "alto": 113 },
+    "imagen": { "ancho": 400, "alto": 225 },
     "camara": { "posicion": [ 0, 1, 5 ], "mira_a": [ 0, 0, 0 ], "fov": 60 },
     "fondo": [ 0.6, 0.8, 1.0 ],
     "luz_ambiental": 0.1,
@@ -8,6 +8,8 @@
     ],
     "objetos": [
         { "tipo": "esfera", "centro": [ 0, 0, 0 ], "radio": 1,
-        "color": [ 0.9, 0.3, 0.2 ] }
+        "color": [ 0.9, 0.3, 0.2 ] },
+        { "tipo": "plano", "punto": [ 0, -1, 0 ], "normal": [ 0, 1, 0 ],
+        "color": [ 0.8, 0.8, 0.8 ] }
     ]
 }
