@@ -63,6 +63,39 @@ Cuando genero la imagen de una esfera sobre un piso en mi raytracer me salen muc
 Tengo dos loops anidados que recorren todos los pixeles de la imagen para calcular el color de cada rayo. Quiero usar varios nucleos con --trabajadores N en python. Me conviene usar hilos o procesos y como le hago para que no me marque error al pasar los objetos de la escena?
 ```
 
+```
+
+oye chat tengo una duda en rayo, rayo no normaliza la dirección. La guía lo exige para que t sea una distancia real. Sin eso, la comparación t < distancia_a_luz de las sombras sale mal. Lo comprobé: con dirección de longitud 10, la esfera da t = 0.4 en vez de 4.0.
+esto es cierto no?
+En caso de que si estaba mal el que construimos este esta bien?
+```
+
+```
+ya acabe esfera con la fórmula cuadrática para ver si choca o no, checa si está bien que interseccion solo regrese t y ayudame a que plano quede bien y que ambos hereden de una clase Objeto, dame de una vez todos los atributos y metodos de Objeto, incluyendo el color
+```
+
+```
+
+Ya hice y calcular_difuso y estoy en en_sombra buscando evitar el acne de sombra porque vi pueden ser un problema, y empece calcular_iluminacion para sumar luz ambiental y varias luces, checa mi lógica de sombras y dime si es correcta ayudame para no repetir el cálculo de Lambert entre calcular_difuso y calcular_iluminacion?
+```
+
+```
+ya tengo en render lo de buscar la intersección más cercana y trazar el rayo por fila pero me falta lo de que para 1 trabajador corra secuencial y con más de 1 reparta las filas en procesos, ayudame a implementar bien multiprocessing
+```
+
+```
+Para escena consideras necesario esto, en caso de que si son válidas esas funciones?
+
+alidar números finitos en _numero().
+
+Comprobar que cada luz y objeto sea un diccionario.
+
+Comprobar que el tipo de objeto sea texto.
+
+Exigir al menos una luz.
+
+Confirmar que Plano normalice su vector normal.
+```
 ---
 
 ## 4. Cómo se incorporó o se descartó lo obtenido
@@ -72,9 +105,11 @@ Tengo dos loops anidados que recorren todos los pixeles de la imagen para calcul
 | Qué produjo la herramienta | ¿Aceptado, modificado o descartado? | Por qué | Dónde quedó (archivo / commit) |
 |---|---|---|---|
 | Formulas para calcular la direccion de cada rayo segun el ancho, alto y angulo de vision de la camara. | **Modificado** | El código que nos dio ponia el origen (0,0) de la imagen abajo a la izquierda y nos salia la imagen de cabeza; le cambiamos el signo en Y para que coincidiera con el formato `.ppm` (que empieza arriba a la izquierda). | `camara.py` |
-| Idea de mover un poco (`1e-4`) el punto de origen del rayo de sombra y reflexion hacia afuera de la figura. | **Aceptado y adaptado** | Por el redondeo de los decimales en Python, el rayo detectaba que chocaba con la misma esfera de donde acababa de salir y se hacia sombra solo. Probamos con `1e-6` y seguia saliendo ruido, asi que lo dejamos en `1e-4`. | `objeto.py` / `iluminacion.py` / `render.py` |
+| Confirmacion de que `Rayo` debe normalizar `direccion` y explicacion del desplazamiento con `epsilon` para evitar auto-sombras. | **Aceptado y adaptado** | Sin normalizar la direccion `t` salia escalado y fallaba `t < distancia_luz` en las sombras; ademas ajustamos `epsilon = 1e-4` porque con `1e-6` seguia saliendo ruido negro en las figuras. | `rayo.py` / `objeto.py` / `iluminacion.py` / `render.py` |
+| Estructura de la clase padre `Objeto` con `interseccion`, `normal_en` y `color` para `Esfera` y `Plano`. | **Modificado** | Nos dio la base con `color`, pero despues le agregamos el atributo `reflexion` y mas figuras (`Triangulo`, `Cubo` y `Cilindro`) usando la misma interfaz. | `objeto.py` |
 | Ejemplo para repartir el trabajo usando hilos (`threading`) y luego `multiprocessing.Pool` con funciones `lambda` por fila. | **Modificado** | Descartamos los hilos porque no aceleraban nada, y con `multiprocessing.Pool` las funciones `lambda` marcaban error al mandar datos entre procesos. Al final si usamos `multiprocessing.Pool`, pero sacando `_renderizar_bloque` como funcion normal arriba del archivo y repartiendo bloques de filas con `_dividir_filas`. | `render.py` |
 | Código completo para leer los archivos `.json` de las escenas usando diccionarios directos. | **Descartado** | No quedaba con las clases de figuras y materiales que ya habiamos armado por separado en el equipo. | `escena.py` |
+| Sugerencia de exigir al menos una luz en la escena al validar el archivo JSON. | **Descartado** | Aunque si aceptamos validar numeros finitos y diccionarios en `escena.py`, permitimos escenas con lista de luces vacia para que se puedan renderizar objetos iluminados solo con luz ambiental. | `escena.py` |
 
 ### 4.1 Si la usaron para el análisis: el contraste
 
