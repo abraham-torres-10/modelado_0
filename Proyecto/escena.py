@@ -5,7 +5,7 @@ import os
 from vector import Vector3
 from camara import Camara
 from iluminacion import Luz
-from objeto import Esfera, Plano
+from objeto import Esfera, Plano, Triangulo, Cubo, Cilindro
 
 class ErrorEscena(Exception):
     """Error en el archivo de escena
@@ -210,6 +210,22 @@ class Escena:
                 if normal.norma() == 0:
                     raise ErrorEscena(f"'{donde}.normal' no puede ser el vector cero")
                 objetos.append(Plano(punto, normal, color, reflexion))
+            elif tipo == "triangulo":
+             v0 = _vector(_obtener(item, "v0", donde), donde + ".v0")
+             v1 = _vector(_obtener(item, "v1", donde), donde + ".v1")
+             v2 = _vector(_obtener(item, "v2", donde), donde + ".v2")
+             if (v1 - v0).cruz(v2 - v0).norma() < 1e-9:
+                 raise ErrorEscena(f"Los vertices de '{donde}' no pueden ser colineales")
+             objetos.append(Triangulo(v0, v1, v2, color, reflexion))
+            elif tipo == "cubo":
+                centro = _vector(_obtener(item, "centro", donde), donde + ".centro")
+                lado = _positivo(_obtener(item, "lado", donde), donde + ".lado")
+                objetos.append(Cubo(centro, lado, color, reflexion))
+            elif tipo == "cilindro":
+                centro = _vector(_obtener(item, "centro", donde), donde + ".centro")
+                radio = _positivo(_obtener(item, "radio", donde), donde + ".radio")
+                altura = _positivo(_obtener(item, "altura", donde), donde + ".altura")
+                objetos.append(Cilindro(centro, radio, altura, color, reflexion))
             else:
                 raise ErrorEscena(f"{donde} tiene un tipo desconocido: {tipo!r}")
         return Escena(ancho, alto, camara, fondo, luz_ambiental, luces, objetos)
