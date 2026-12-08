@@ -2,7 +2,7 @@ import os
 import tempfile
 import pytest
 from escena import Escena, ErrorEscena
-from objeto import Esfera, Plano
+from objeto import Esfera, Plano, Triangulo, Cubo, Cilindro
 
 RAIZ = os.path.join(os.path.dirname(__file__), "..")
 ESCENA_SIMPLE = os.path.join(RAIZ, "escenas", "escena_simple.json")
@@ -154,3 +154,37 @@ def test_plano_con_normal_cero_es_error():
         {"tipo": "plano", "punto": [0, 0, 0], "normal": [0, 0, 0], "color": [0.5, 0.5, 0.5]})
     with pytest.raises(ErrorEscena):
         Escena.desde_diccionario(datos)
+
+def test_carga_figuras_nuevas_y_reflexion():
+    datos = escena_base()
+    datos["objetos"] = [
+        {"tipo": "triangulo", "v0": [-1, 0, 0], "v1": [1, 0, 0], "v2": [0, 1, 0], "color": [1, 0, 0], "reflexion": 0.25},
+        {"tipo": "cubo", "centro": [0, 0, -2], "lado": 2, "color": [0, 1, 0], "reflexion": 0.5},
+        {"tipo": "cilindro", "centro": [2, 0, -1], "radio": 0.5, "altura": 2, "color": [0, 0, 1], "reflexion": 0.75},
+    ]
+    escena = Escena.desde_diccionario(datos)
+
+    assert isinstance(escena.objetos[0], Triangulo)
+    assert isinstance(escena.objetos[1], Cubo)
+    assert isinstance(escena.objetos[2], Cilindro)
+    assert escena.objetos[0].reflexion == pytest.approx(0.25)
+    assert escena.objetos[1].reflexion == pytest.approx(0.5)
+    assert escena.objetos[2].reflexion == pytest.approx(0.75)
+
+
+def test_errores_figuras_nuevas_y_reflexion():
+    objetos_invalidos = [
+        {"tipo": "esfera", "centro": [0, 0, 0], "radio": 1, "color": [1, 1, 1], "reflexion": 1.5},
+        {"tipo": "esfera", "centro": [0, 0, 0], "radio": 1, "color": [1, 1, 1], "reflexion": -0.2},
+        {"tipo": "esfera", "centro": [0, 0, 0], "radio": 1, "color": [1, 1, 1], "reflexion": True},
+        {"tipo": "triangulo", "v0": [0, 0, 0], "v1": [1, 1, 1], "v2": [2, 2, 2], "color": [1, 0, 0]},
+        {"tipo": "triangulo", "v0": [0, 0, 0], "v1": [1, 0, 0], "color": [1, 0, 0]},
+        {"tipo": "cubo", "centro": [0, 0, 0], "lado": 0, "color": [0, 1, 0]},
+        {"tipo": "cilindro", "centro": [0, 0, 0], "radio": 1, "altura": -2, "color": [0, 0, 1]},
+        {"tipo": "cilindro", "centro": [0, 0, 0], "radio": 0, "altura": 2, "color": [0, 0, 1]},
+    ]
+    for obj in objetos_invalidos:
+        datos = escena_base()
+        datos["objetos"] = [obj]
+        with pytest.raises(ErrorEscena):
+            Escena.desde_diccionario(datos)
