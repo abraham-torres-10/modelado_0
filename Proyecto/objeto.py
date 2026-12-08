@@ -1,5 +1,7 @@
 import math
 
+from vector import Vector3
+
 class Objeto:
     """Clase base para los objetos geometricos de la escena"""
     def __init__(self, color, reflexion=0.0):
@@ -116,6 +118,165 @@ class Plano(Objeto):
         # La interseccion esta detras del origen o en el origen
         return None
 
+class Triangulo(Objeto):
+    """Representa un triangulo en tres dimensiones definido por tres vertices"""
+    def __init__(self, v0, v1, v2, color=None, reflexion=0.0):
+        super().__init__(color, reflexion)
+        self.v0 = v0
+        self.v1 = v1
+        self.v2 = v2
+        self.arista1 = v1 - v0
+        self.arista2 = v2 - v0
+
+        # El producto cruz de dos aristas nos da la direccion perpendicular al triangulo
+        normal_bruta = self.arista1.cruz(self.arista2)
+        if normal_bruta.norma() < 1e-9:
+            raise ValueError("Los vertices del triangulo no pueden ser colineales.")
+        self.normal = normal_bruta.normalized()
+
+    # Algoritmo de Moller-Trumbore para interseccion rayo-triangulo
+    def interseccion(self, rayo):
+        epsilon_paralelo = 1e-6
+        h = rayo.direccion.cruz(self.arista2)
+        determinante = self.arista1.dot(h)
+
+        # Si el determinante es casi cero, el rayo es paralelo al triangulo
+        if abs(determinante) < epsilon_paralelo:
+            return None
+
+        inverso = 1.0 / determinante
+        s = rayo.origen - self.v0
+        u = inverso * s.dot(h)
+        if u < 0.0 or u > 1.0:
+            return None
+
+        q = s.cruz(self.arista1)
+        v = inverso * rayo.direccion.dot(q)
+        if v < 0.0 or u + v > 1.0:
+            return None
+
+        t = inverso * self.arista2.dot(q)
+        epsilon = 1e-4
+        if t > epsilon:
+            return t
+        return None
+
+    def normal_en(self, punto):
+        return self.normal
+
+
+class Cubo(Objeto):
+    """Representa un cubo alineado a los ejes con un centro y longitud de lado"""
+    def __init__(self, centro, lado, color=None, reflexion=0.0):
+        super().__init__(color, reflexion)
+        if lado <= 0:
+            raise ValueError("El lado del cubo debe ser positivo.")
+        self.centro = centro
+        self.lado = lado
+        mitad = lado / 2.0
+        self.minimo = Vector3(centro.x - mitad, centro.y - mitad, centro.z - mitad)
+        self.maximo = Vector3(centro.x + mitad, centro.y + mitad, centro.z + mitad)
+
+    # Metodo de intervalos en los tres ejes X, Y, Z
+    def interseccion(self, rayo):
+        t_entrada = -math.inf
+        t_salida = math.inf
+        ejes = (
+            (rayo.origen.x, rayo.direccion.x, self.minimo.x, self.maximo.x),
+            (rayo.origen.y, rayo.direccion.y, self.minimo.y, self.maximo.y),
+            (rayo.origen.z, rayo.direccion.z, self.minimo.z, self.maximo.z),
+        )
+
+        for origen_e, dir_e, min_e, max_e in ejes:
+            if abs(dir_e) < 1e-9:
+                if origen_e < min_e or origen_e > max_e:
+                    return None
+            else:
+                t1 = (min_e - origen_e) / dir_e
+                t2 = (max_e - origen_e) / dir_e
+                if t1 > t2:
+                    t1, t2 = t2, t1
+                t_entrada = max(t_entrada, t1)
+                t_salida = min(t_salida, t2)
+                if t_entrada > t_salida:
+                    return None
+
+        epsilon = 1e-4
+        if t_entrada > epsilon:
+            return t_entrada
+        if t_salida > epsilon:
+            return t_salida
+        return None
+
+    def normal_en(self, punto):
+        # Buscamos a cual de las 6 caras pertenece el punto de impacto
+        caras = (
+            (abs(punto.x - self.minimo.x), Vector3(-1, 0, 0)),
+            (abs(punto.x - self.maximo.x), Vector3(1, 0, 0)),
+            (abs(punto.y - self.minimo.y), Vector3(0, -1, 0)),
+            (abs(punto.y - self.maximo.y), Vector3(0, 1, 0)),
+            (abs(punto.z - self.minimo.z), Vector3(0, 0, -1)),
+            (abs(punto.z - self.maximo.z), Vector3(0, 0, 1)),
+        )
+        return min(caras, key=lambda par: par[0])[1]
+
+
+class Cilindro(Objeto):
+    """Representa un cilindro vertical cerrado con centro, radio y altura"""
+    def __init__(self, centro, radio, altura, color=None, reflexion=0.0):
+        super().__init__(color, reflexion)
+        if radio <= 0 or altura <= 0:
+            raise ValueError("El radio y la altura del cilindro deben ser positivos.")
+        self.centro = centro
+        self.radio = radio
+        self.altura = altura
+        self.y_min = centro.y - altura / 2.0
+        self.y_max = centro.y + altura / 2.0
+
+    def interseccion(self, rayo):
+        epsilon = 1e-4
+        candidatos = []
+
+        ox = rayo.origen.x - self.centro.x
+        oz = rayo.origen.z - self.centro.z
+        dx = rayo.direccion.x
+        dz = rayo.direccion.z
+
+        # 1. Pared lateral: ecuacion cuadratica en (x, z) acotada entre y_min y y_max
+        a = dx * dx + dz * dz
+        if a > 1e-9:
+            b = 2.0 * (ox * dx + oz * dz)
+            c = ox * ox + oz * oz - self.radio ** 2
+            discriminante = b * b - 4.0 * a * c
+            if discriminante >= 0:
+                raiz = math.sqrt(discriminante)
+                for t in ((-b - raiz) / (2.0 * a), (-b + raiz) / (2.0 * a)):
+                    if t > epsilon:
+                        y = rayo.origen.y + t * rayo.direccion.y
+                        if self.y_min <= y <= self.y_max:
+                            candidatos.append(t)
+
+        # 2. Tapas inferior y superior en y_min y y_max
+        if abs(rayo.direccion.y) > 1e-9:
+            for y_tapa in (self.y_min, self.y_max):
+                t = (y_tapa - rayo.origen.y) / rayo.direccion.y
+                if t > epsilon:
+                    px = ox + t * dx
+                    pz = oz + t * dz
+                    if px * px + pz * pz <= self.radio ** 2:
+                        candidatos.append(t)
+
+        if not candidatos:
+            return None
+        return min(candidatos)
+
+    def normal_en(self, punto):
+        if abs(punto.y - self.y_max) < 1e-4:
+            return Vector3(0, 1, 0)
+        if abs(punto.y - self.y_min) < 1e-4:
+            return Vector3(0, -1, 0)
+        return Vector3(punto.x - self.centro.x, 0.0, punto.z - self.centro.z).normalized()
+    
     # Devuelve la normal unitaria del plano
     # El renderizador la invierte si el rayo llega por la cara de atras
     def normal_en(self, punto):
