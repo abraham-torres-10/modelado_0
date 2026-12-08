@@ -1,6 +1,6 @@
 # modelado_0
 EQUIPO 67
-Practica 0
+Practicas y proyecto final
 
 Integrantes: 
 - Barajas Lascari Gael Alonso
